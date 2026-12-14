@@ -6,7 +6,7 @@ import Head from 'next/head';
 import { NotificationProvider } from '@/hooks/useNotifications';
 
 function MyApp({ Component, pageProps }) {
-  // Pegar dados do dashboard se existirem (para gerar notificações Globais)
+  // Pegar dados do dashboard se existirem (para gerar notificações globais)
   const dashboardData = pageProps.dashboardData || null;
   return (
     <>
