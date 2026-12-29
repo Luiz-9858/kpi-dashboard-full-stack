@@ -2,12 +2,12 @@
 // Serviço de conexão e consulta ao Notion
 // ATUALIZADO: Incluindo funções para OKRs e Key Results
 
-import { Client } from "@notionhq/client";
+import { Client } from '@notionhq/client';
 
 // Inicializa cliente Notion
-const notion = new Client({
-  auth: process.env.NOTION_API_KEY,
-});
+const notionKey = process.env.NOTION_API_KEY?.trim();
+
+export const notion = new Client({ auth: notionKey });
 
 // IDs das databases
 const DATABASE_IDS = {
@@ -34,7 +34,7 @@ export async function queryDatabase(databaseId, filter = {}, sorts = []) {
     });
     return response.results;
   } catch (error) {
-    console.error("Erro ao consultar database:", error);
+    console.error('Erro ao consultar database:', error);
     throw error;
   }
 }
@@ -48,20 +48,20 @@ export async function queryDatabase(databaseId, filter = {}, sorts = []) {
  */
 export async function getTodayTasks() {
   const results = await queryDatabase(DATABASE_IDS.todayTasks, {}, [
-    { property: "Priority Level", direction: "ascending" },
+    { property: 'Priority Level', direction: 'ascending' },
   ]);
 
   return results.map((page) => ({
     id: page.id,
-    name: page.properties.Name?.title[0]?.plain_text || "Sem título",
+    name: page.properties.Name?.title[0]?.plain_text || 'Sem título',
     priority:
-      page.properties["Priority Level"]?.select?.name || "Sem prioridade",
-    estimatedTime: page.properties["Estimated Time"]?.number || 0,
+      page.properties['Priority Level']?.select?.name || 'Sem prioridade',
+    estimatedTime: page.properties['Estimated Time']?.number || 0,
     status:
       page.properties.Status?.status?.name ||
       page.properties.Status?.select?.name ||
-      "A Fazer",
-    description: page.properties.Description?.rich_text[0]?.plain_text || "",
+      'A Fazer',
+    description: page.properties.Description?.rich_text[0]?.plain_text || '',
   }));
 }
 
@@ -74,13 +74,13 @@ export async function getHoursThisWeek() {
   return results.map((page) => ({
     id: page.id,
     activity:
-      page.properties["Time dedicated during the week🤖"]?.title[0]
-        ?.plain_text || "Sem nome",
-    category: page.properties.Category?.select?.name || "Sem categoria",
-    hoursPlanned: page.properties["Horas Plan."]?.number || 0,
-    hoursReal: page.properties["Horas Real."]?.number || 0,
-    status: page.properties.Status?.status?.name || "A iniciar",
-    description: page.properties.Description?.url || "",
+      page.properties['Time dedicated during the week🤖']?.title[0]
+        ?.plain_text || 'Sem nome',
+    category: page.properties.Category?.select?.name || 'Sem categoria',
+    hoursPlanned: page.properties['Horas Plan.']?.number || 0,
+    hoursReal: page.properties['Horas Real.']?.number || 0,
+    status: page.properties.Status?.status?.name || 'A iniciar',
+    description: page.properties.Description?.url || '',
   }));
 }
 
@@ -95,13 +95,13 @@ export async function getHourTracker(startDate = null, endDate = null) {
     filter = {
       and: [
         {
-          property: "📅 Date",
+          property: '📅 Date',
           date: {
             on_or_after: startDate,
           },
         },
         {
-          property: "📅 Date",
+          property: '📅 Date',
           date: {
             on_or_before: endDate,
           },
@@ -115,14 +115,14 @@ export async function getHourTracker(startDate = null, endDate = null) {
   return results.map((page) => ({
     id: page.id,
     activity:
-      page.properties["📋 Activity"]?.rich_text[0]?.plain_text ||
-      page.properties["📝 Prohibited"]?.title[0]?.plain_text ||
-      "Sem nome",
-    category: page.properties["📂 Category"]?.select?.name || "Sem categoria",
-    project: page.properties["💼 Project"]?.select?.name || "Sem projeto",
-    date: page.properties["📅 Date"]?.date?.start || null,
-    hours: page.properties["⏱️ Hours"]?.number || 0,
-    description: page.properties["📋 Activity"]?.rich_text[0]?.plain_text || "",
+      page.properties['📋 Activity']?.rich_text[0]?.plain_text ||
+      page.properties['📝 Prohibited']?.title[0]?.plain_text ||
+      'Sem nome',
+    category: page.properties['📂 Category']?.select?.name || 'Sem categoria',
+    project: page.properties['💼 Project']?.select?.name || 'Sem projeto',
+    date: page.properties['📅 Date']?.date?.start || null,
+    hours: page.properties['⏱️ Hours']?.number || 0,
+    description: page.properties['📋 Activity']?.rich_text[0]?.plain_text || '',
   }));
 }
 
@@ -134,13 +134,13 @@ export async function getTaskPanel() {
 
   return results.map((page) => ({
     id: page.id,
-    task: page.properties.Task?.title[0]?.plain_text || "Sem nome",
-    category: page.properties.Category?.select?.name || "Sem categoria",
-    priority: page.properties.Priority?.select?.name || "Sem prioridade",
-    status: page.properties.Status?.select?.name || "No Status",
-    estimatedTime: page.properties["Estimated Time"]?.number || 0,
-    realTime: page.properties["Real Time"]?.number || 0,
-    progress: page.properties.Progress?.select?.name || "0%",
+    task: page.properties.Task?.title[0]?.plain_text || 'Sem nome',
+    category: page.properties.Category?.select?.name || 'Sem categoria',
+    priority: page.properties.Priority?.select?.name || 'Sem prioridade',
+    status: page.properties.Status?.select?.name || 'No Status',
+    estimatedTime: page.properties['Estimated Time']?.number || 0,
+    realTime: page.properties['Real Time']?.number || 0,
+    progress: page.properties.Progress?.select?.name || '0%',
   }));
 }
 
@@ -154,12 +154,12 @@ export async function getActiveProjects() {
   return results.map((page) => ({
     id: page.id,
     name:
-      page.properties["Projetos Ativos (4-8 meses)"]?.title[0]?.plain_text ||
-      "Sem nome",
-    status: page.properties.Status?.status?.name || "Sem status",
-    priority: page.properties.Prioridade?.select?.name || "Sem prioridade",
-    progress: page.properties.Progresso?.select?.name || "0%",
-    category: page.properties.Categoria?.select?.name || "Sem categoria",
+      page.properties['Projetos Ativos (4-8 meses)']?.title[0]?.plain_text ||
+      'Sem nome',
+    status: page.properties.Status?.status?.name || 'Sem status',
+    priority: page.properties.Prioridade?.select?.name || 'Sem prioridade',
+    progress: page.properties.Progresso?.select?.name || '0%',
+    category: page.properties.Categoria?.select?.name || 'Sem categoria',
   }));
 }
 
@@ -172,13 +172,13 @@ export async function getRoadmap() {
   return results.map((page) => ({
     id: page.id,
     name:
-      page.properties["Projetos do ano de 2026"]?.title[0]?.plain_text ||
-      "Sem nome",
+      page.properties['Projetos do ano de 2026']?.title[0]?.plain_text ||
+      'Sem nome',
     date: page.properties.Date?.date?.start || null,
-    category: page.properties.Categoria?.select?.name || "Sem categoria",
-    status: page.properties.Status?.select?.name || "Sem status",
-    priority: page.properties.Prioridade?.select?.name || "Sem prioridade",
-    description: page.properties["Descrição"]?.rich_text[0]?.plain_text || "",
+    category: page.properties.Categoria?.select?.name || 'Sem categoria',
+    status: page.properties.Status?.select?.name || 'Sem status',
+    priority: page.properties.Prioridade?.select?.name || 'Sem prioridade',
+    description: page.properties['Descrição']?.rich_text[0]?.plain_text || '',
   }));
 }
 
@@ -190,16 +190,16 @@ export async function getRoadmap() {
  * Busca OKRs (Objetivos)
  * @param {string} quarter - Quarter para filtrar (ex: 'Q1 2026')
  */
-export async function getOKRs(quarter = "Q1 2026") {
+export async function getOKRs(quarter = 'Q1 2026') {
   // TEMPORÁRIO: SEM FILTRO PARA DEBUG
   const results = await queryDatabase(DATABASE_IDS.okrs);
 
-  console.log("[getOKRs] Total encontrado:", results.length);
+  console.log('[getOKRs] Total encontrado:', results.length);
 
   // ADICIONE ISSO TEMPORARIAMENTE:
   if (results.length > 0) {
     console.log(
-      "[DEBUG] Propriedades do primeiro KR:",
+      '[DEBUG] Propriedades do primeiro KR:',
       Object.keys(results[0].properties),
     );
   }
@@ -207,12 +207,12 @@ export async function getOKRs(quarter = "Q1 2026") {
   return results.map((page) => ({
     id: page.id,
     objective:
-      page.properties.Objective?.title[0]?.plain_text || "Sem objetivo",
-    icon: page.properties.Icon?.rich_text[0]?.plain_text || "📊",
+      page.properties.Objective?.title[0]?.plain_text || 'Sem objetivo',
+    icon: page.properties.Icon?.rich_text[0]?.plain_text || '📊',
     quarter: page.properties.Quarter?.select?.name || quarter,
-    category: page.properties.Category?.select?.name || "Sem categoria",
-    status: page.properties.Status?.select?.name || "Em Andamento",
-    description: page.properties.Description?.rich_text[0]?.plain_text || "",
+    category: page.properties.Category?.select?.name || 'Sem categoria',
+    status: page.properties.Status?.select?.name || 'Em Andamento',
+    description: page.properties.Description?.rich_text[0]?.plain_text || '',
   }));
 }
 
@@ -220,11 +220,11 @@ export async function getOKRs(quarter = "Q1 2026") {
  * Busca Key Results
  * @param {string} quarter - Quarter para filtrar (ex: 'Q1 2026')
  */
-export async function getKeyResults(quarter = "Q1 2026") {
+export async function getKeyResults(quarter = 'Q1 2026') {
   // TEMPORÁRIO: SEM FILTRO PARA DEBUG
   const results = await queryDatabase(DATABASE_IDS.keyResults);
 
-  console.log("[getKeyResults] Total encontrado:", results.length);
+  console.log('[getKeyResults] Total encontrado:', results.length);
 
   return results.map((page) => {
     // Pega a relação com OKR
@@ -232,20 +232,20 @@ export async function getKeyResults(quarter = "Q1 2026") {
     const okrId = okrRelation[0]?.id || null;
 
     console.log(
-      "[getKeyResults] KR:",
-      page.properties["Key Result"]?.title[0]?.plain_text,
-      "-> OKR ID:",
+      '[getKeyResults] KR:',
+      page.properties['Key Result']?.title[0]?.plain_text,
+      '-> OKR ID:',
       okrId,
     );
 
     return {
       id: page.id,
       keyResult:
-        page.properties["Key Result"]?.title[0]?.plain_text || "Sem KR",
+        page.properties['Key Result']?.title[0]?.plain_text || 'Sem KR',
       okrId, // ID do OKR relacionado
       progress: page.properties.Progress?.number || 0,
-      target: page.properties.Target?.rich_text[0]?.plain_text || "100%",
-      status: page.properties.Status?.select?.name || "Em Andamento",
+      target: page.properties.Target?.rich_text[0]?.plain_text || '100%',
+      status: page.properties.Status?.select?.name || 'Em Andamento',
       quarter: page.properties.Quarter?.select?.name || quarter,
     };
   });
@@ -255,7 +255,7 @@ export async function getKeyResults(quarter = "Q1 2026") {
  * Busca OKRs completos com seus Key Results
  * @param {string} quarter - Quarter para filtrar
  */
-export async function getOKRsWithKeyResults(quarter = "Q1 2026") {
+export async function getOKRsWithKeyResults(quarter = 'Q1 2026') {
   // Busca OKRs e KRs em paralelo
   const [okrs, keyResults] = await Promise.all([
     getOKRs(quarter),
