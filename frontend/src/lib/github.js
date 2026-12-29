@@ -2,10 +2,10 @@
 // Integração com GitHub API - VERSÃO SIMPLIFICADA
 // Correção de fuso horário GMT-3 (Brasil) - SIMPLIFICADO
 // Username: Luiz-9858
-import { formatHours } from "@/lib/utils";
+import { formatHours } from '@/lib/utils';
 
-const GITHUB_USERNAME = "Luiz-9858";
-const GITHUB_API = "https://api.github.com";
+const GITHUB_USERNAME = 'Luiz-9858';
+const GITHUB_API = 'https://api.github.com';
 
 /**
  * Busca repositórios do usuário
@@ -16,7 +16,7 @@ export async function getRepositories() {
       `${GITHUB_API}/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=100`,
       {
         headers: {
-          Accept: "application/vnd.github.v3+json",
+          Accept: 'application/vnd.github.v3+json',
           ...(process.env.GITHUB_TOKEN && {
             Authorization: `token ${process.env.GITHUB_TOKEN}`,
           }),
@@ -46,7 +46,7 @@ export async function getRepositories() {
       defaultBranch: repo.default_branch,
     }));
   } catch (error) {
-    console.error("[GitHub] Erro ao buscar repositórios:", error);
+    console.error('[GitHub] Erro ao buscar repositórios:', error);
     return [];
   }
 }
@@ -64,7 +64,7 @@ async function getRepoCommits(repoFullName, days = 7) {
       `${GITHUB_API}/repos/${repoFullName}/commits?author=${GITHUB_USERNAME}&since=${sinceISO}&per_page=100`,
       {
         headers: {
-          Accept: "application/vnd.github.v3+json",
+          Accept: 'application/vnd.github.v3+json',
           ...(process.env.GITHUB_TOKEN && {
             Authorization: `token ${process.env.GITHUB_TOKEN}`,
           }),
@@ -99,8 +99,8 @@ export async function countCommits(days = 7) {
     const repos = await getRepositories();
 
     if (repos.length === 0) {
-      console.log("[GitHub] Nenhum repositório encontrado");
-      return { total: 0, avgPerDay: "0.0", reposChecked: 0 };
+      console.log('[GitHub] Nenhum repositório encontrado');
+      return { total: 0, avgPerDay: '0.0', reposChecked: 0 };
     }
 
     // BUSCA DE TODOS OS REPOS ATIVOS (não limita a 10!)
@@ -128,10 +128,10 @@ export async function countCommits(days = 7) {
       reposChecked: repos.length,
     };
   } catch (error) {
-    console.error("[GitHub] Erro ao contar commits:", error);
+    console.error('[GitHub] Erro ao contar commits:', error);
     return {
       total: 0,
-      avgPerDay: "0.0",
+      avgPerDay: '0.0',
       reposChecked: 0,
     };
   }
@@ -146,7 +146,7 @@ export async function getCommitsChartData(days = 7) {
     const repos = await getRepositories();
 
     if (repos.length === 0) {
-      console.log("[GitHub] Nenhum repositório para gráfico");
+      console.log('[GitHub] Nenhum repositório para gráfico');
       return createEmptyChartData(days);
     }
 
@@ -174,7 +174,7 @@ export async function getCommitsChartData(days = 7) {
 
       // Zera horário para comparação apenas de data
       date.setHours(0, 0, 0, 0);
-      const dateStr = date.toISOString().split("T")[0];
+      const dateStr = date.toISOString().split('T')[0];
 
       // Conta commits neste dia (aplicando offset GMT-3)
       const commitsOnDate = allCommits.filter((commit) => {
@@ -196,16 +196,16 @@ export async function getCommitsChartData(days = 7) {
       chartData.push({
         date: dateStr,
         commits: commitsOnDate,
-        label: date.toLocaleDateString("pt-BR", {
-          weekday: "short",
-          day: "numeric",
+        label: date.toLocaleDateString('pt-BR', {
+          weekday: 'short',
+          day: 'numeric',
         }),
       });
     }
 
     return chartData;
   } catch (error) {
-    console.error("[GitHub] Erro ao gerar dados do gráfico:", error);
+    console.error('[GitHub] Erro ao gerar dados do gráfico:', error);
     return createEmptyChartData(days);
   }
 }
@@ -219,11 +219,11 @@ function createEmptyChartData(days = 7) {
     const date = new Date();
     date.setDate(date.getDate() - i);
     emptyData.push({
-      date: date.toISOString().split("T")[0],
+      date: date.toISOString().split('T')[0],
       commits: 0,
-      label: date.toLocaleDateString("pt-BR", {
-        weekday: "short",
-        day: "numeric",
+      label: date.toLocaleDateString('pt-BR', {
+        weekday: 'short',
+        day: 'numeric',
       }),
     });
   }
@@ -237,14 +237,14 @@ export async function getPullRequests(days = 30) {
   try {
     const since = new Date();
     since.setDate(since.getDate() - days);
-    const sinceStr = since.toISOString().split("T")[0];
+    const sinceStr = since.toISOString().split('T')[0];
 
     // Busca PRs criados pelo usuário
     const response = await fetch(
       `${GITHUB_API}/search/issues?q=author:${GITHUB_USERNAME}+type:pr+created:>=${sinceStr}&per_page=100`,
       {
         headers: {
-          Accept: "application/vnd.github.v3+json",
+          Accept: 'application/vnd.github.v3+json',
           ...(process.env.GITHUB_TOKEN && {
             Authorization: `token ${process.env.GITHUB_TOKEN}`,
           }),
@@ -261,8 +261,8 @@ export async function getPullRequests(days = 30) {
 
     return {
       total: prs.length,
-      open: prs.filter((pr) => pr.state === "open").length,
-      closed: prs.filter((pr) => pr.state === "closed").length,
+      open: prs.filter((pr) => pr.state === 'open').length,
+      closed: prs.filter((pr) => pr.state === 'closed').length,
       merged: prs.filter((pr) => pr.pull_request?.merged_at).length,
       prs: prs.map((pr) => ({
         title: pr.title,
@@ -272,7 +272,7 @@ export async function getPullRequests(days = 30) {
       })),
     };
   } catch (error) {
-    console.error("[GitHub] Erro ao buscar PRs:", error);
+    console.error('[GitHub] Erro ao buscar PRs:', error);
     return {
       total: 0,
       open: 0,
@@ -318,7 +318,7 @@ export async function getCommitStreak() {
       const dateBR = new Date(dateUTC.getTime() - 3 * 60 * 60 * 1000);
 
       // Extrai apenas a data
-      const dateStr = dateBR.toISOString().split("T")[0];
+      const dateStr = dateBR.toISOString().split('T')[0];
       commitDates.add(dateStr);
     });
 
@@ -356,7 +356,7 @@ export async function getCommitStreak() {
 
     return streak;
   } catch (error) {
-    console.error("[GitHub] Erro ao calcular streak:", error);
+    console.error('[GitHub] Erro ao calcular streak:', error);
     return 0;
   }
 }
@@ -375,7 +375,7 @@ async function getTopLanguages(repos) {
         `https://api.github.com/repos/${repo.fullName}/languages`,
         {
           headers: {
-            Accept: "application/vnd.github.v3+json",
+            Accept: 'application/vnd.github.v3+json',
             ...(process.env.GITHUB_TOKEN && {
               Authorization: `token ${process.env.GITHUB_TOKEN}`,
             }),
@@ -412,7 +412,7 @@ async function getTopLanguages(repos) {
   });
 
   if (totalBytes === 0) {
-    console.log("[GitHub] Nenhuma linguagem encontrada");
+    console.log('[GitHub] Nenhuma linguagem encontrada');
     return [];
   }
 
@@ -427,7 +427,7 @@ async function getTopLanguages(repos) {
     }));
 
   console.log(
-    `[GitHub] Linguagens encontradas: ${topLanguages.map((l) => `${l.language} (${l.percentage}%)`).join(", ")}`,
+    `[GitHub] Linguagens encontradas: ${topLanguages.map((l) => `${l.language} (${l.percentage}%)`).join(', ')}`,
   );
 
   return topLanguages;
@@ -466,7 +466,7 @@ export async function getGitHubStats(days = 7) {
         total: prs.total,
         open: prs.open,
         merged: prs.merged,
-        period: "30 dias",
+        period: '30 dias',
       },
       repositories: {
         total: repos.length,
@@ -475,7 +475,7 @@ export async function getGitHubStats(days = 7) {
       },
     };
   } catch (error) {
-    console.error("[GitHub] Erro ao buscar estatísticas:", error);
+    console.error('[GitHub] Erro ao buscar estatísticas:', error);
     return null;
   }
 }
