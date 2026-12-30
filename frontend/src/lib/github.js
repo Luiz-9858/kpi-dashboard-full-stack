@@ -1,6 +1,6 @@
 // lib/github.js
 // Integração com GitHub API - VERSÃO SIMPLIFICADA
-// Correção de fuso horário GMT-3 (Brasil) - SIMPLIFICADO
+// Correção de fuso horário GMT-3 (Brasil) - simplificado
 // Username: Luiz-9858
 import { formatHours } from '@/lib/utils';
 
